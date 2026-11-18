@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "jsx": "react",
+    "jsxFactory": "jsxFactory",
+    "jsxFragmentFactory": "Fragment",
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "target": "esnext",
+    "moduleResolution": "nodenext",
+    "baseUrl": "./",
+    "lib": ["dom"]
+  }
+}
