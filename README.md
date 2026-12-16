@@ -8,9 +8,10 @@ import { tags, frg, FC } from "cffy-reactive"
 import Button from "./Button.js"
 
 const Span = ({ id }: { id: string }, ...children: CffyR.ChildTypes[]) => (
-  tags.span({ id }, children)
+  tags.span({ id, children })
 )
 
+// FC for use children prop
 const Button = FC<{ id: string }>(({ id, children }) => {
   return tags.button({ id }, children)
 })
@@ -21,7 +22,7 @@ const App = () => {
   return frg( // <-- same usage as jsxFragment
     tags.h1(title),
     Button({ id: 'btn' }, 'Click'),
-    Span({ id: 'spn', children: 'Span' })
+    Span({ id: 'spn' }, 'Span')
   )
 }
 
