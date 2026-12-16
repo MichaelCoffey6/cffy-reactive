@@ -107,6 +107,6 @@ declare namespace CffyReactive {
 }
 
 declare namespace JSX {
-  interface IntrinsicElements extends Els.CffyElements {}
+  interface IntrinsicElements extends CffyReactive.CffyElements {}
   interface Element extends HTMLElement {}
 }
