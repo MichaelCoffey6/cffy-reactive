@@ -20,7 +20,7 @@ const App = () => {
 
   return frg( // <-- same usage as jsxFragment
     tags.h1(title),
-    Button({ id: 'btn' }, 'Click')
+    Button({ id: 'btn' }, 'Click'),
     Span({ id: 'spn', children: 'Span' })
   )
 }
