@@ -1,5 +1,5 @@
 # cffy-reactive
-<br />
+
 ## JS/TS use
 ```javascript
 import { tags, FC } from "cffy-reactive"
