@@ -35,7 +35,7 @@ document.body.append(App())
   "compilerOptions": {
     "jsx": "react",
     "jsxFactory": "jsxFactory",
-    "jsxFragmentFactory": "jsxFragmentFactory"
+    "jsxFragmentFactory": "jsxFragment"
   }
 }
 ```
