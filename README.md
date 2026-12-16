@@ -1,4 +1,6 @@
 # cffy-reactive
+A small UI library based on VanJS
+<br />
 
 ## JS/TS use
 ```javascript
@@ -18,7 +20,7 @@ document.body.append(
   App()
 )
 ```
-<br />
+
 ## JSX/TSX use
 ```json
 // tsconfig.json
