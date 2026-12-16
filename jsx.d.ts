@@ -1,4 +1,4 @@
-declare namespace Els {
+declare namespace CffyReactive {
   const AttrId: unique symbol
   const FnId: unique symbol
   const TextId: unique symbol
@@ -93,20 +93,20 @@ declare namespace Els {
     apply (this: Function, thisArg: any, argArray: [AttrsTypes<Tag>,...ChildTypes[]]): TagMap<Tag>
   } & ((
     attrs: AttrsTypes<Tag> | ChildTypes,
-    ...children: ChildTypes[]
+    ...children: ChildTypes[] | []
   ) => TagMap<Tag>)
+
+  type FC <attrs extends AttrsTypes<AllTags>> = (attrs: Omit<attrs, 'children'> & { children?: ChildTypes | ChildTypes[] }, ...children: (ChildTypes | ChildTypes[])[] | []) => TagMap<AllTags>
   
   type SetState <T> = (fn: (val: T) => T) => void
   type StateArr <T> = [State<T>, SetState<T>]
   
-  type ElTags = {
+  type CffyElements = {
     [Tag in keyof HTMLElementTagNameMap]: AttrsTypes<Tag>
   }
-  
-  interface Tags extends ElTags {}
 }
 
 declare namespace JSX {
-  interface IntrinsicElements extends Els.Tags {}
+  interface IntrinsicElements extends Els.CffyElements {}
   interface Element extends HTMLElement {}
 }
