@@ -1,39 +1,39 @@
 /** 
- * @typedef {Els.Conjunct} Conjunct 
- * @typedef {Els.StringMutable} StringMutable
- * @typedef {Els.StyleTypes} StyleTypes 
- * @typedef {Els.DirectChild} DirectChild
- * @typedef {Els.FnChild} FnChild 
- * @typedef {Els.ChildTypes} ChildTypes 
- * @typedef {Els.PrimPropsTypes} PrimPropsTypes
- * @typedef {Els.handleStateStyle} handleStateStyle
- * @typedef {Els.PropsTypes} PropsTypes
+ * @typedef {CffyReactive.Conjunct} Conjunct 
+ * @typedef {CffyReactive.StringMutable} StringMutable
+ * @typedef {CffyReactive.StyleTypes} StyleTypes 
+ * @typedef {CffyReactive.DirectChild} DirectChild
+ * @typedef {CffyReactive.FnChild} FnChild 
+ * @typedef {CffyReactive.ChildTypes} ChildTypes 
+ * @typedef {CffyReactive.PrimPropsTypes} PrimPropsTypes
+ * @typedef {CffyReactive.handleStateStyle} handleStateStyle
+ * @typedef {CffyReactive.PropsTypes} PropsTypes
  */
 
  /** 
   * @template Tag 
-  * @typedef {Els.TagMap<Tag>} TagMap
+  * @typedef {CffyReactive.TagMap<Tag>} TagMap
  */
 
  /** 
   * @template Tag 
-  * @typedef {Els.AttrsTypes<Tag>} AttrsTypes
+  * @typedef {CffyReactive.AttrsTypes<Tag>} AttrsTypes
   */
 
 /** 
  * @template Tag
- * @typedef {Els.Factory<Tag>} Factory
+ * @typedef {CffyReactive.Factory<Tag>} Factory
  */
 
-/** @type {Els.TextId} */
+/** @type {CffyReactive.TextId} */
 const TextId = Symbol('Text')
-/** @type {Els.ObjId} */
+/** @type {CffyReactive.ObjId} */
 const ObjId = Symbol('Obj')
-/** @type {Els.AttrId} */
+/** @type {CffyReactive.AttrId} */
 const AttrId = Symbol('Attr')
-/** @type {Els.StyleId} */
+/** @type {CffyReactive.StyleId} */
 const StyleId = Symbol('Style')
-/** @type {Els.FnId} */
+/** @type {CffyReactive.FnId} */
 const FnId = Symbol('Fn')
 
 /** @type {Set<State>} */
@@ -53,10 +53,10 @@ document.adoptedStyleSheets.push(globalStyles)
 
 /** 
  * @template T
- * @type {Els.StateConstr<T>}
+ * @type {CffyReactive.StateConstr<T>}
  */
 class State extends Function {
-  /** @type {Els.StateListener[]} */
+  /** @type {CffyReactive.StateListener[]} */
   listeners = []
   /** @type {T} */
   _val = null
@@ -100,12 +100,12 @@ class State extends Function {
 
 /** 
  * @template T
- * @typedef {(Els.SetState<T>} SetState
+ * @typedef {(CffyReactive.SetState<T>} SetState
  */
 
 /**
  * @template T
- * @typedef {Els.StateArr<T>} StateArr
+ * @typedef {CffyReactive.StateArr<T>} StateArr
  */
 
 /** 
@@ -160,7 +160,7 @@ export class TextArr extends Array {
     this.push.apply(this, arr)
   }
 
-  /** @type {Els.TextArrToStr} */
+  /** @type {CffyReactive.TextArrToStr} */
   static toStr (styles, handleState = (str) => str) {
     /** @type {string[]} */
     const cssVariables = []
@@ -326,11 +326,11 @@ const proxyHandler = {
   get (_, tag) {
     return (attrs, ...children) => {
       if (typeof tag !== 'string') throw new Error('Element tag must be a string')
-      
+
       /** @type {[ AttrsTypes<Tag>, ChildTypes[] ]} */
       const [{ is, style, ref, children: childrenProp = [], ...attributes }, childNodes] = isObj(attrs ?? {})
-        ? [attrs ?? {}, children]
-        : [{}, [attrs].concat(children)]
+        ? [attrs ?? {}, children.flat(Infinity)]
+        : [{}, [attrs].concat(children).flat(Infinity)]
       
       const element = document.createElement(tag, { is })
       const elementStyleId = `${tag}-${crypto.randomUUID()}`
@@ -344,7 +344,7 @@ const proxyHandler = {
       style && handleStyle(styleRule.style, style)
 
       for (const attr in attributes) {
-        /** @type {PropsTypes | Els.EventHandlers[Els.EventTypesAttrs]} */
+        /** @type {PropsTypes | CffyReactive.EventHandlers[CffyReactive.EventTypesAttrs]} */
         const value = attributes[attr]
 
         if (Array.isArray(value)) {
@@ -395,7 +395,7 @@ const proxyHandler = {
             throw new Error(`Listener must be a function. Type: ${typeof value}`)
           }
 
-          /** @type {Els.EventHandlers[Els.EventTypesAttrs]} */
+          /** @type {CffyReactive.EventHandlers[CffyReactive.EventTypesAttrs]} */
           const listener = value
           const once = /once$/i
           element.addEventListener(attr.replace(once, '').toLowerCase().slice(2), listener, { once: once.test(attr) })
@@ -422,22 +422,31 @@ const proxyHandler = {
 }
 
 /**
- * @template Tag
- * @param {Factory<Tag>} factory
+ * @type {<attrs extends AttrsTypes<CffyReactive.AllTags>>(factory: CffyReactive.FC<attrs>) => CffyReactive.FC<attrs>}
 */
 export const FC = factory => {
-  /** @param {AttrsTypes<Tag>} attrs */
-  return (attrs, ...children) => factory({ ...attrs, children }, ...children)
+  return (attrs, ...childNodes) => {
+    const children = childNodes.flat(Infinity)
+    return children.length 
+      ? factory({ ...attrs, children }, ...children)
+      : factory({ ...attrs }, ...[attrs.children].flat(Infinity))
+  }
 }
 
 /** 
- * @template Tag
- * @param {AttrsTypes<Tag>} arg 
+ * @param {[{ children: ChildTypes | ChildTypes[] }] | ChildTypes[]} args
  */
-export const Fragment = ({ children }) => {
+export const jsxFragment = (...args) => {
+  /** @type {ChildTypes | ChildTypes[]} */
+  const children = isObj(args[0]) ? args[0].children : args
   const frg = document.createDocumentFragment()  
   append(frg, children)
   return frg
+}
+
+/** @param {ChildTypes[] | ChildTypes[][]} children */
+export const frg = (...children) => {
+  return jsxFragment({ children })
 }
 
 /** @type {() => ({ [Tag in keyof HTMLElementTagNameMap]: Factory<Tag> })} */
@@ -446,16 +455,16 @@ const HTML = () => new Proxy({}, proxyHandler)
 export const tags = HTML()
 
 /** 
- * @template {Els.AllTags} Tag
+ * @template {CffyReactive.AllTags} Tag
  * @param {Factory<Tag> | Tag} tag
  * @param {AttrsTypes<Tag>} attrs
  * @param {ChildTypes[]} children
  */
 export const jsxFactory = (tag, attrs, ...children) => {
-  if (typeof tag === 'function') return tag({ ...attrs, children })
+  if (typeof tag === 'function') return tag({ ...attrs, children }, ...children)
 
   /** @type {[AttrsTypes<Tag>, ...ChildTypes[]]} */
-  const argArray = [attrs].concat(children)
+  const argArray = [attrs].concat(children).flat(Infinity)
   const element = tags[tag].apply(null, argArray)
 
   return element

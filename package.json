@@ -4,7 +4,7 @@
   "description": "A small UI library based on VanJS",
   "main": "index.mjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "esbuild ./test/test.tsx --bundle --format=esm --tsconfig=./tsconfig.json --outfile=./test/index.js"
   },
   "repository": {
     "type": "git",
@@ -16,5 +16,10 @@
     "dom"
   ],
   "author": "MichaelCoffey6",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
 }
