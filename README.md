@@ -3,18 +3,22 @@ A small UI library based on VanJS
 <br />
 
 ## JS/TS use
-```javascript
+```typescript
 import { tags, FC } from "cffy-reactive"
 import Button from "./Button.js"
 
-const App = FC(({ children }) => {
+const Button = FC<{ id: string }>(({ id, children }) => {
+  return tags.button({ id })
+})
+
+const App = () => {
   const title = "Title"
 
   return tags.jsxFragment(
     tags.h1(title),
     Button({ id: 'btn' })
   )
-})
+}
 
 document.body.append(
   App()
@@ -33,19 +37,25 @@ document.body.append(
 }
 ```
 
-```jsx
-import Button from "./Button.jsx"
+```tsx
+import { jsxFactory, jsxFragment } from "./index.mjs"
 
-const App = ({ children }) => {
-  const title = "Title"
-
-  return <>
-    <h1>{title}</h1>
-    <Button />
-  </>
+const Button: Els.FC<{ id: string }> = ({ id, children }) => {
+  return (
+    <button id={id}>{children}</button>
+  )
 }
 
-document.body.append(
-  <App />
-)
+const App = () => {
+  const title = "Title"
+  
+  return (
+    <>
+      <h1>{title}</h1>
+      <Button id="btn">Click</Button>
+    </>
+  )
+}
+
+document.body.append(<App />)
 ```
